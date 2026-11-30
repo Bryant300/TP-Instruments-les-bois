@@ -9,7 +9,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Des langues étrangères pourront être ajoutées dans un second temps au projet.
+**Domaine** : vente fictive d'instruments de musique à percussion (famille, public cible et langues : `README.md`, repris dans `.claude/MEMORY.md` § Décisions).
+
+**Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Traduction en anglais et en espagnol dans un second temps (étape 13 de `PLAN.md`).
 
 **État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (le squelette Symfony et `compose.yaml` ne sont pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 
@@ -20,11 +22,12 @@ En mode développement, **toutes les briques importantes tournent dans des conte
 
 ### 2.1 Services Docker (`compose.yaml`)
 Cinq services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). Détail : `compose.yaml` et `docs/devops/docker-setup.md` (à créer).
+Sous WSL, le projet reste dans le système de fichiers Linux (`/home/...`), jamais dans `/mnt/c/...` (performances et droits).
 
 ### 2.2 Stack Applicative
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
 - **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
-- **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
+- **Front-end :** Twig + **AssetMapper** + ImportMap (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
 - **Gestion des Images :** `VichUploaderBundle` + `LiipImagineBundle` pour la génération de miniatures, stockées dans `public/uploads/products/`.
 - **Back-office :** `EasyAdminBundle` 5.
 - **Données de démo :** `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (factories), en dépendances `--dev`.
@@ -33,6 +36,8 @@ Cinq services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin
 
 ## 3. Commandes Utiles (Référence Agent — Exécution via le conteneur `php`)
 Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exécutées **à l'intérieur du conteneur `php`** (`docker compose exec php ...`) :
+
+Ces commandes supposent la stack Docker et le squelette Symfony en place : tant que ce n'est pas le cas, suivre d'abord les étapes 1 à 3 de `PLAN.md`.
 
 - **Démarrer la stack Docker :** `docker compose up -d --build`
 - **Accès aux interfaces de dev :**
@@ -116,7 +121,15 @@ Mémoire partagée et versionnée (décisions, préférences, points ouverts) �
 
 ## 9. Documentation de référence
 
-À lire seulement quand la tâche le demande. **Ces fichiers ne sont pas encore rédigés** : les créer (agent `redacteur-docs` ; ADR de `decisions/` : agent `architecte`) au fur et à mesure que les éléments correspondants existent.
+À lire seulement quand la tâche le demande.
+
+Déjà rédigés :
+- Feuille de route par étapes (agent à utiliser pour chacune) : `PLAN.md`
+- Périmètre fonctionnel et hors-périmètre : `Cahier des charges — TP-WEB2026 Symfony With Claude.md`
+- Installation du poste de dev (WSL, Docker, PHP, Composer, Symfony CLI) : `PREREQUIS.md`
+- Aide-mémoire des commandes Claude Code (pour les stagiaires) : `RESUME.md`
+
+**Les fichiers suivants ne sont pas encore rédigés** : les créer (agent `redacteur-docs` ; ADR de `decisions/` : agent `architecte`) au fur et à mesure que les éléments correspondants existent.
 - Architecture : `docs/architecture/overview.md`
 - Schéma BDD : `docs/architecture/database-schema.md`
 - Décisions : `docs/architecture/decisions/`
